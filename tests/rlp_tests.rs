@@ -46,6 +46,21 @@ fn long_payload_uses_length_prefix() {
 }
 
 #[test]
+fn empty_byte_inside_list() {
+    assert_eq!(encode_line("0x").unwrap(), "c180");
+}
+
+#[test]
+fn long_list_uses_length_prefix() {
+    let items = vec![0x01; 56]
+        .into_iter()
+        .map(|byte| Item::Bytes(vec![byte]))
+        .collect();
+    let encoded = encode_hex(&Item::List(items));
+    assert_eq!(encoded, format!("f838{}", "01".repeat(56)));
+}
+
+#[test]
 fn parse_rejects_odd_hex() {
     assert_eq!(parse_input("0x1"), Err(ParseError::OddLength));
 }
